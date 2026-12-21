@@ -90,3 +90,14 @@ class CivicProfile(_Serialisable):
     council_foi_search_url: Optional[str] = None
     errors: Dict[str, str] = field(default_factory=dict)
     sources: List[str] = field(default_factory=list)
+
+    def __repr__(self) -> str:
+        parts = []
+        if self.area.constituency:
+            parts.append(self.area.constituency)
+        if self.mp:
+            parts.append(f"MP {self.mp.name}")
+        if self.area.local_authority and self.area.local_authority != self.area.constituency:
+            parts.append(self.area.local_authority)
+        summary = f": {', '.join(parts)}" if parts else ""
+        return f"<CivicProfile {self.area.postcode}{summary}>"

@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -23,6 +24,13 @@ def test_profile_joins_every_source(transport):
     ]
 
 
+def test_profile_repr_is_a_one_line_summary(transport):
+    profile = Client("k", transport=transport).profile("BR8 7RE")
+    profile.area = replace(profile.area, local_authority="Example Council")
+    assert repr(profile) == "<CivicProfile BR8 7RE: Sevenoaks, MP Laura Trott, Example Council>"
+    assert profile.to_dict()["mp"]["name"] == "Laura Trott"
+
+
 def test_profile_survives_partial_outage(transport, monkeypatch):
     monkeypatch.delenv("UKCIVIC_DEMOCRACY_CLUB_KEY", raising=False)
     transport.routes["Constituency/Search"] = (400, {"error": "bad"})
@@ -31,6 +39,11 @@ def test_profile_survives_partial_outage(transport, monkeypatch):
     assert "mp" in p.errors
     assert "ballots" in p.errors  # no key configured
     assert p.area.postcode == "BR8 7RE"
+    assert repr(p) == "<CivicProfile BR8 7RE: Sevenoaks>"
+    p.area = replace(p.area, constituency=None)
+    assert repr(p) == "<CivicProfile BR8 7RE: Sevenoaks>"
+    p.area = replace(p.area, constituency=None, local_authority=None)
+    assert repr(p) == "<CivicProfile BR8 7RE>"
 
 
 def test_profile_raises_for_invalid_postcode(transport):

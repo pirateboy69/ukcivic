@@ -35,6 +35,7 @@ from ukcivic import Client
 
 client = Client()                       # no keys needed for the core lookups
 profile = client.profile("SW1A 1AA")
+print(profile)  # one-line summary with the postcode, constituency, MP and council when available
 
 profile.area.constituency               # "Cities of London and Westminster"
 profile.area.local_authority_code       # GSS code, e.g. "E09000033"
