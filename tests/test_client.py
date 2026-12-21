@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from ukcivic import APIError, Client, InvalidPostcode, NotFound, RateLimited
+from ukcivic import APIError, Client, InvalidPostcode, NotFound, RateLimited, TerminatedPostcode
 from ukcivic._http import HTTPClient, redact
 from ukcivic.cli import main
 
@@ -40,8 +40,10 @@ def test_profile_raises_for_invalid_postcode(transport):
 
 
 def test_unknown_postcode_raises_not_found(transport):
-    with pytest.raises(NotFound):
+    transport.routes["/postcodes/ZZ11ZZ"] = (404, {"error": "Postcode not found"})
+    with pytest.raises(NotFound, match="Postcode not found") as exc:
         Client(transport=transport).area("ZZ1 1ZZ")
+    assert type(exc.value) is NotFound
 
 
 def test_profile_to_dict_is_json_serialisable(transport):
@@ -119,3 +121,40 @@ def test_whatdotheyknow_403_explains_ip_blocking():
     http = HTTPClient(transport=lambda m, u, b: (403, None), retries=0)
     with pytest.raises(APIError, match="blocks some cloud"):
         http.get("https://www.whatdotheyknow.com", "/body/x.json")
+
+
+@pytest.fixture
+def terminated_transport(transport, fixtures):
+    transport.routes["/postcodes/ZZ10ZZ"] = (404, fixtures("postcodes_io_terminated.json"))
+    return transport
+
+
+def test_terminated_postcode_has_retirement_date(terminated_transport):
+    client = Client(transport=terminated_transport)
+    with pytest.raises(NotFound) as exc:
+        client.area("zz10zz")
+    assert isinstance(exc.value, TerminatedPostcode)
+    assert exc.value.year_terminated == 2004
+    assert exc.value.month_terminated == 9
+    assert exc.value.status == 404
+    assert exc.value.payload["terminated"]["postcode"] == "ZZ1 0ZZ"
+    assert terminated_transport.calls == [("GET", "https://api.postcodes.io/postcodes/ZZ10ZZ", None)]
+
+
+@pytest.mark.parametrize(
+    "terminated",
+    [None, [], {"year_terminated": 2004}, {"year_terminated": 2004, "month_terminated": 13}],
+)
+def test_incomplete_termination_still_raises_not_found(transport, terminated):
+    transport.routes["/postcodes/ZZ10ZZ"] = (404, {"error": "Postcode not found", "terminated": terminated})
+    with pytest.raises(NotFound, match="Postcode not found") as exc:
+        Client(transport=transport).area("ZZ1 0ZZ")
+    assert type(exc.value) is NotFound
+
+
+def test_cli_reports_terminated_postcode(terminated_transport, monkeypatch, capsys):
+    monkeypatch.setattr("ukcivic.cli.Client", lambda **kw: Client(transport=terminated_transport))
+    assert main(["zz10zz"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "ukcivic: Postcode ZZ1 0ZZ was terminated in 2004-09\n"

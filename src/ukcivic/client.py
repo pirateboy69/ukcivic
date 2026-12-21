@@ -55,7 +55,7 @@ class Client:
         return self.foi.body(url_name)
 
     def profile(self, postcode: str, *, council_foi_url_name: Optional[str] = None) -> CivicProfile:
-        """Build a full civic profile. Only an invalid or unknown postcode raises.
+        """Build a full civic profile. Postcode lookup errors are raised to the caller.
 
         ``council_foi_url_name`` is the council's WhatDoTheyKnow slug (the part after
         ``/body/`` in its URL). Without it you get a search link instead.

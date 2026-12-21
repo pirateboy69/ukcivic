@@ -1,0 +1,10 @@
+{
+  "_note": "Trimmed from https://postcodes.io/docs/postcode/lookup/#terminated-postcode-response with a fictional postcode and date.",
+  "status": 404,
+  "error": "Postcode not found",
+  "terminated": {
+    "postcode": "ZZ1 0ZZ",
+    "year_terminated": 2004,
+    "month_terminated": 9
+  }
+}

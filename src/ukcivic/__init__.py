@@ -9,6 +9,7 @@ from .errors import (  # noqa: E402
     MissingAPIKey,
     NotFound,
     RateLimited,
+    TerminatedPostcode,
     UKCivicError,
 )
 from .models import MP, Area, Ballot, Candidate, CivicProfile, FOIBody  # noqa: E402
@@ -28,6 +29,7 @@ __all__ = [
     "InvalidPostcode",
     "APIError",
     "NotFound",
+    "TerminatedPostcode",
     "RateLimited",
     "MissingAPIKey",
     "__version__",

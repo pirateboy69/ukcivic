@@ -22,6 +22,17 @@ class NotFound(APIError):
     """The upstream service has no record for this query."""
 
 
+class TerminatedPostcode(NotFound):
+    """The postcode was previously valid and is no longer in use."""
+
+    def __init__(
+        self, message: str, *, year_terminated: int, month_terminated: int, payload: Any = None
+    ) -> None:
+        super().__init__(message, status=404, payload=payload)
+        self.year_terminated = year_terminated
+        self.month_terminated = month_terminated
+
+
 class RateLimited(APIError):
     """The upstream service is throttling requests."""
 

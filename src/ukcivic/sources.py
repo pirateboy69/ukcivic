@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import urllib.parse
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from ._http import HTTPClient
-from .errors import APIError, MissingAPIKey, NotFound
+from .errors import APIError, MissingAPIKey, NotFound, TerminatedPostcode
 from .models import MP, Area, Ballot, Candidate, FOIBody
 from .postcode import normalise
 
@@ -30,7 +30,19 @@ class Postcodes:
 
     def lookup(self, postcode: str) -> Area:
         pc = normalise(postcode)
-        data = self._http.get(self._base, "/postcodes/" + urllib.parse.quote(pc.replace(" ", "")))
+        try:
+            data = self._http.get(self._base, "/postcodes/" + urllib.parse.quote(pc.replace(" ", "")))
+        except NotFound as exc:
+            termination = parse_termination(exc.payload)
+            if termination is None:
+                raise
+            year, month = termination
+            raise TerminatedPostcode(
+                f"Postcode {pc} was terminated in {year:04d}-{month:02d}",
+                year_terminated=year,
+                month_terminated=month,
+                payload=exc.payload,
+            ) from exc
         return parse_area(data["result"])
 
     def bulk(self, postcodes: Iterable[str]) -> Dict[str, Optional[Area]]:
@@ -126,6 +138,17 @@ class WhatDoTheyKnow:
 
 
 # Parsers live outside the classes so they can be tested on fixtures directly.
+
+
+def parse_termination(data: Any) -> Optional[Tuple[int, int]]:
+    terminated = data.get("terminated") if isinstance(data, dict) else None
+    if not isinstance(terminated, dict):
+        return None
+    year = terminated.get("year_terminated")
+    month = terminated.get("month_terminated")
+    if type(year) is int and year > 0 and type(month) is int and 1 <= month <= 12:
+        return year, month
+    return None
 
 
 def parse_area(r: Dict[str, Any]) -> Area:

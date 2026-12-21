@@ -79,7 +79,8 @@ WhatDoTheyKnow blocks some cloud and data-centre IP ranges, so `foi_body()` can 
 
 ## Design choices
 
-- **Partial failure is normal.** `profile()` only raises for a bad or unknown postcode. If Parliament's API is down or you have no Democracy Club key, you still get everything else, and the reason lands in `profile.errors`.
+- **Retired postcodes.** If Postcodes.io identifies a postcode as retired, single lookups raise `ukcivic.TerminatedPostcode`, a subclass of `NotFound`. The error includes `year_terminated` and `month_terminated`. Bulk lookups still return `None` for missing results.
+- **Partial failure is normal.** Once a postcode is resolved, if Parliament's API is down or you have no Democracy Club key, you still get everything else, and the reason lands in `profile.errors`.
 - **Validate before the network.** `ukcivic.normalise("sw1a1aa")` returns `"SW1A 1AA"` and rejects malformed input offline.
 - **No dependencies.** Standard library only, Python 3.10+. Retries with backoff on 429 and 5xx, a small TTL cache, and API keys are scrubbed from every error message.
 - **Testable.** Pass `transport=` to `Client` to stub all HTTP. The test suite never touches the network.
