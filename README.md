@@ -28,6 +28,19 @@ note: ballots: Skipped: no Democracy Club API key configured
 Data: postcodes.io, members-api.parliament.uk
 ```
 
+## Bulk lookup
+
+```console
+$ ukcivic --bulk postcodes.txt > areas.csv
+```
+
+Supply one postcode per line or a CSV with a `postcode` column. Without a
+header the first column is used. The output columns are `postcode`,
+`constituency`, `constituency_code`, `local_authority`, `local_authority_code`
+and `ward`. Valid rows stay in input order, including duplicates. Invalid or
+unknown postcodes are skipped and reported on stderr with their line numbers;
+the command exits with status 1 if any were skipped.
+
 ## Python
 
 ```python
