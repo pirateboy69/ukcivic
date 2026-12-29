@@ -1,0 +1,10 @@
+{
+  "_note": "Trimmed from https://api.postcodes.io/outcodes/SW1A on 2026-12-29",
+  "status": 200,
+  "result": {
+    "outcode": "SW1A",
+    "admin_district": ["Wandsworth", "Westminster"],
+    "admin_ward": ["Nine Elms", "St James's"],
+    "parliamentary_constituency": ["Battersea", "Cities of London and Westminster"]
+  }
+}

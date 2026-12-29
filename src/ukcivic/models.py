@@ -30,6 +30,16 @@ class Area(_Serialisable):
 
 
 @dataclass(frozen=True)
+class Outcode(_Serialisable):
+    """Administrative and electoral areas overlapping an outward code."""
+
+    outcode: str
+    constituencies: List[str]
+    councils: List[str]
+    wards: List[str]
+
+
+@dataclass(frozen=True)
 class MP(_Serialisable):
     """A sitting Member of Parliament, from the UK Parliament Members API."""
 

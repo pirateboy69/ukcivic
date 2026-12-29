@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from ukcivic import Client, MissingAPIKey, NotFound
-from ukcivic.sources import parse_area, parse_ballot, parse_foi_body, parse_mp
+from ukcivic import Client, MissingAPIKey, NotFound, Outcode
+from ukcivic.sources import parse_area, parse_ballot, parse_foi_body, parse_mp, parse_outcode
 
 
 def test_parse_area(fixtures):
@@ -32,6 +32,11 @@ def test_parse_area_falls_back_to_pre_2024_field(fixtures):
     area = parse_area(raw)
     assert area.constituency == "Sevenoaks"
     assert area.constituency_code == "E14001465"
+
+
+def test_parse_outcode_handles_missing_lists():
+    result = parse_outcode({"outcode": "BR8", "admin_ward": None})
+    assert result == Outcode(outcode="BR8", constituencies=[], councils=[], wards=[])
 
 
 def test_mp_picks_current_constituency(transport):
