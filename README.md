@@ -46,6 +46,8 @@ Single lookups if you only need one thing:
 
 ```python
 client.area("M1 1AE")                   # geography only, one request
+district = client.outcode("SW1A")       # all areas overlapping the outward code
+print(district.constituencies, district.councils, district.wards)
 client.mp("EH1 2NG")                    # postcode to sitting MP
 client.areas(["PR3 0SG", "M45 6GN"])    # bulk, auto-chunked to 100 per request
 ```
@@ -90,6 +92,7 @@ WhatDoTheyKnow blocks some cloud and data-centre IP ranges, so `foi_body()` can 
 | Data | Source | Key |
 |---|---|---|
 | Postcode, constituency, council, ward, GSS codes | [postcodes.io](https://postcodes.io) | No |
+| Constituencies, councils and wards by outward code | [postcodes.io](https://postcodes.io/docs/outcode/lookup/) | No |
 | Sitting MP | [UK Parliament Members API](https://members-api.parliament.uk) | No |
 | Upcoming ballots, candidates | [Democracy Club](https://democracyclub.org.uk) | Yes, free |
 | FOI bodies and requests | [WhatDoTheyKnow](https://www.whatdotheyknow.com) (mySociety) | No |

@@ -44,6 +44,31 @@ def test_unknown_postcode_raises_not_found(transport):
         Client(transport=transport).area("ZZ1 1ZZ")
 
 
+def test_outcode_returns_all_overlapping_areas(transport):
+    client = Client(transport=transport)
+    result = client.outcode(" sw1a ")
+    assert result.outcode == "SW1A"
+    assert result.constituencies == ["Battersea", "Cities of London and Westminster"]
+    assert result.councils == ["Wandsworth", "Westminster"]
+    assert result.wards == ["Nine Elms", "St James's"]
+
+    result.councils.clear()
+    assert client.outcode("SW1A").councils == ["Wandsworth", "Westminster"]
+    assert transport.calls == [("GET", "https://api.postcodes.io/outcodes/SW1A", None)]
+
+
+@pytest.mark.parametrize("bad", [None, "", "SW1A 1AA", "SW1A/nearby", "A"])
+def test_invalid_outcode_is_rejected_offline(transport, bad):
+    with pytest.raises(InvalidPostcode):
+        Client(transport=transport).outcode(bad)
+    assert transport.calls == []
+
+
+def test_unknown_outcode_raises_not_found(transport):
+    with pytest.raises(NotFound):
+        Client(transport=transport).outcode("ZZ1")
+
+
 def test_profile_to_dict_is_json_serialisable(transport):
     p = Client("k", transport=transport).profile("BR8 7RE")
     json.dumps(p.to_dict())

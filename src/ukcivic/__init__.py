@@ -11,12 +11,13 @@ from .errors import (  # noqa: E402
     RateLimited,
     UKCivicError,
 )
-from .models import MP, Area, Ballot, Candidate, CivicProfile, FOIBody  # noqa: E402
+from .models import MP, Area, Ballot, Candidate, CivicProfile, FOIBody, Outcode  # noqa: E402
 from .postcode import is_valid, normalise  # noqa: E402
 
 __all__ = [
     "Client",
     "Area",
+    "Outcode",
     "MP",
     "Ballot",
     "Candidate",

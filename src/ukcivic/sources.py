@@ -7,8 +7,8 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from ._http import HTTPClient
 from .errors import APIError, MissingAPIKey, NotFound
-from .models import MP, Area, Ballot, Candidate, FOIBody
-from .postcode import normalise
+from .models import MP, Area, Ballot, Candidate, FOIBody, Outcode
+from .postcode import normalise, normalise_outcode
 
 POSTCODES_IO = "https://api.postcodes.io"
 MEMBERS_API = "https://members-api.parliament.uk/api"
@@ -32,6 +32,11 @@ class Postcodes:
         pc = normalise(postcode)
         data = self._http.get(self._base, "/postcodes/" + urllib.parse.quote(pc.replace(" ", "")))
         return parse_area(data["result"])
+
+    def outcode(self, outcode: str) -> Outcode:
+        code = normalise_outcode(outcode)
+        data = self._http.get(self._base, f"/outcodes/{code}")
+        return parse_outcode(data["result"])
 
     def bulk(self, postcodes: Iterable[str]) -> Dict[str, Optional[Area]]:
         """Look up many postcodes, chunked to the API's limit.
@@ -153,6 +158,16 @@ def parse_area(r: Dict[str, Any]) -> Area:
         parish=r.get("parish"),
         latitude=r.get("latitude"),
         longitude=r.get("longitude"),
+    )
+
+
+def parse_outcode(r: Dict[str, Any]) -> Outcode:
+    # Copy each list so callers cannot mutate the cached response.
+    return Outcode(
+        outcode=r["outcode"],
+        constituencies=list(r.get("parliamentary_constituency") or []),
+        councils=list(r.get("admin_district") or []),
+        wards=list(r.get("admin_ward") or []),
     )
 
 

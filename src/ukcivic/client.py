@@ -5,7 +5,7 @@ from typing import Dict, Iterable, List, Optional
 
 from ._http import HTTPClient, Transport
 from .errors import UKCivicError
-from .models import MP, Area, Ballot, CivicProfile, FOIBody
+from .models import MP, Area, Ballot, CivicProfile, FOIBody, Outcode
 from .sources import DemocracyClub, Parliament, Postcodes, WhatDoTheyKnow
 
 
@@ -38,6 +38,10 @@ class Client:
 
     def area(self, postcode: str) -> Area:
         return self.postcodes.lookup(postcode)
+
+    def outcode(self, outcode: str) -> Outcode:
+        """Look up the constituencies, councils and wards for an outward code."""
+        return self.postcodes.outcode(outcode)
 
     def areas(self, postcodes: Iterable[str]) -> Dict[str, Optional[Area]]:
         return self.postcodes.bulk(postcodes)

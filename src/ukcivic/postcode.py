@@ -8,7 +8,18 @@ from .errors import InvalidPostcode
 
 # Outward code: A9, A99, AA9, AA99, A9A, AA9A. Inward code: 9AA.
 # Inward letters never use C, I, K, M, O or V.
-_POSTCODE = re.compile(r"^(GIR0AA|[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][ABD-HJLNP-UW-Z]{2})$")
+_OUTWARD = r"[A-Z]{1,2}[0-9][A-Z0-9]?"
+_POSTCODE = re.compile(rf"^(GIR0AA|{_OUTWARD}[0-9][ABD-HJLNP-UW-Z]{{2}})$")
+
+
+def normalise_outcode(outcode: str) -> str:
+    """Validate the outward part alone, e.g. SW1A or BR8."""
+    if not isinstance(outcode, str):
+        raise InvalidPostcode(f"Outcode must be a string, got {type(outcode).__name__}")
+    code = outcode.strip().upper()
+    if code != "GIR" and not re.fullmatch(_OUTWARD, code):
+        raise InvalidPostcode(f"{outcode!r} is not a valid UK outcode")
+    return code
 
 
 def normalise(postcode: str) -> str:
